@@ -1,10 +1,12 @@
 """Maintenance button entities for the Nespresso Cloud integration.
 
-Buttons start rinsing / descaling / emptying cycles, wake the
-machine to ready (goToReady) or keep it awake (keepAlive) through the
-Nespresso cloud API (machine must be online over Wi-Fi). They do not
-brew coffee. Physical prep is still required: capsule ejected,
-container under the outlet, descaling solution for descaling.
+Buttons start rinsing / descaling / emptying cycles, exit a
+maintenance-ready mode back to Ready (goToReady), or prevent sleep
+while the machine is already awake (keepAlive) through the Nespresso
+cloud API (machine must be online over Wi-Fi). None of these wakes
+the machine from standby, and they do not brew coffee. Physical prep
+is still required: capsule ejected, container under the outlet,
+descaling solution for descaling.
 """
 
 from __future__ import annotations
@@ -21,8 +23,16 @@ from . import NespressoCloudEntry
 from .coordinator import NespressoCoordinator
 from .entity import NespressoCloudEntity
 from .lib import NespressoError
+from .lib.api import machine_status_label
 
 _LOGGER = logging.getLogger(__name__)
+
+# The official app only sends goToReady from these maintenance-ready
+# states, to exit back to Ready. Pressing it while already Ready (or
+# in any other state) returns a server 400, so gate it locally.
+GO_TO_READY_FROM_STATUSES = frozenset(
+    {"descaling_ready", "cleaning_ready", "emptying_ready"}
+)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -106,6 +116,22 @@ class NespressoMaintenanceButton(NespressoCloudEntity, ButtonEntity):
     async def async_press(self) -> None:
         """Start the maintenance command."""
         command = self.entity_description.command
+        if command == "goToReady":
+            snap = self._snapshot
+            label = (
+                machine_status_label(snap.status.reported.machine_status)
+                if snap is not None and snap.status is not None
+                else None
+            )
+            if label not in GO_TO_READY_FROM_STATUSES:
+                current = label.replace("_", " ") if label else "unknown/offline"
+                raise HomeAssistantError(
+                    "Exit Maintenance (Go to Ready) only exits "
+                    "descaling/cleaning/emptying-ready mode back to Ready; "
+                    f"the machine is currently {current}, so there is "
+                    "nothing to exit. It does not wake the machine from "
+                    "standby."
+                )
         try:
             result = await self.coordinator.async_send_command(
                 self._machine_id, command
