@@ -7,7 +7,9 @@ For local BLE control, see [renaudallard/homeassistant_nespresso_smart](https://
 
 ## Status
 
-Fork of [piitaya/ha-nespresso-cloud](https://github.com/piitaya/ha-nespresso-cloud) adding maintenance buttons (rinsing, descaling, emptying) plus Go to Ready (goToReady) and Keep Alive (keepAlive) buttons via the Nespresso cloud API. Unofficial, not affiliated with Nespresso. Original integration by piitaya; licence preserved.
+Fork of [piitaya/ha-nespresso-cloud](https://github.com/piitaya/ha-nespresso-cloud) adding maintenance buttons (rinsing, descaling, emptying) plus Exit Maintenance (Go to Ready) (goToReady) and Keep Alive (keepAlive) buttons via the Nespresso cloud API. Unofficial, not affiliated with Nespresso. Original integration by piitaya; licence preserved.
+
+> **Exit Maintenance (Go to Ready)** only exits descaling/cleaning/emptying-ready mode back to Ready, matching the official app; pressing it while already Ready does nothing (the button checks state first instead of sending a command the server would reject). **Keep Alive** prevents sleep while the machine is already awake. Neither button wakes the machine from standby.
 
 > **Test rinsing first**: plain water, capsule ejected, container under the outlet, and stay present. Descaling needs descaling solution in the tank and a large container. Buttons only start the cycle; physical prep is still required.
 
