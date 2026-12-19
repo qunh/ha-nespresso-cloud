@@ -1,0 +1,15 @@
+{
+  "domain": "nespresso_cloud",
+  "name": "Nespresso Cloud",
+  "codeowners": [
+    "@qunh",
+    "@piitaya"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/qunh/ha-nespresso-cloud",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/qunh/ha-nespresso-cloud/issues",
+  "requirements": [],
+  "version": "1.2.0"
+}
