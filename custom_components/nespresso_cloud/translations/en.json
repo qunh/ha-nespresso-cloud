@@ -161,6 +161,12 @@
       },
       "emptying": {
         "name": "Emptying"
+      },
+      "go_to_ready": {
+        "name": "Go to Ready"
+      },
+      "keep_alive": {
+        "name": "Keep Alive"
       }
     }
   }
