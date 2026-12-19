@@ -1,6 +1,7 @@
 """Maintenance button entities for the Nespresso Cloud integration.
 
-Buttons start rinsing / descaling / emptying cycles through the
+Buttons start rinsing / descaling / emptying cycles, wake the
+machine to ready (goToReady) or keep it awake (keepAlive) through the
 Nespresso cloud API (machine must be online over Wi-Fi). They do not
 brew coffee. Physical prep is still required: capsule ejected,
 container under the outlet, descaling solution for descaling.
@@ -50,6 +51,18 @@ BUTTON_DESCRIPTIONS: tuple[NespressoButtonDescription, ...] = (
         command="emptying",
         icon="mdi:water-off-outline",
     ),
+    NespressoButtonDescription(
+        key="go_to_ready",
+        translation_key="go_to_ready",
+        command="goToReady",
+        icon="mdi:coffee-maker-check-outline",
+    ),
+    NespressoButtonDescription(
+        key="keep_alive",
+        translation_key="keep_alive",
+        command="keepAlive",
+        icon="mdi:timer-outline",
+    ),
 )
 
 
@@ -98,10 +111,14 @@ class NespressoMaintenanceButton(NespressoCloudEntity, ButtonEntity):
                 self._machine_id, command
             )
         except NespressoError as err:
-            raise HomeAssistantError(
-                f"Nespresso {command} failed: {err}. "
+            hint = (
                 "Check the machine is on, online, capsule ejected and "
                 "a container is under the outlet."
+                if command in ("rinsing", "descaling", "emptying")
+                else "Check the machine is plugged in and online over Wi-Fi."
+            )
+            raise HomeAssistantError(
+                f"Nespresso {command} failed: {err}. {hint}"
             ) from err
         _LOGGER.info(
             "Started Nespresso %s (reqId=%s status=%s)",
