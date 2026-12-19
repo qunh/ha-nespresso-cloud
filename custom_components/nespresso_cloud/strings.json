@@ -163,7 +163,7 @@
         "name": "Emptying"
       },
       "go_to_ready": {
-        "name": "Go to Ready"
+        "name": "Exit Maintenance (Go to Ready)"
       },
       "keep_alive": {
         "name": "Keep Alive"
