@@ -368,15 +368,21 @@ class NespressoApiClient:
     async def async_send_command(
         self, owner_id: str, machine_id: str, command: str
     ) -> dict[str, Any]:
-        """Start a maintenance command (rinsing/descaling/emptying).
+        """Start a cloud command (rinsing/descaling/emptying/goToReady/keepAlive).
 
         Endpoint proven from the Nespresso Smart app: POST with an
         empty body to .../{machineId}/{command}; response is
         {reqId, status, results}. Status/cancel use
         GET/DELETE .../{command}/{requestId}.
         """
-        if command not in ("rinsing", "descaling", "emptying"):
-            raise NespressoError(f"Unsupported maintenance command: {command}")
+        if command not in (
+            "rinsing",
+            "descaling",
+            "emptying",
+            "goToReady",
+            "keepAlive",
+        ):
+            raise NespressoError(f"Unsupported command: {command}")
         data = await self._request(
             "POST",
             f"/ecapi/machines/v1/{self._country}/b2c/{owner_id}/{machine_id}/{command}",
