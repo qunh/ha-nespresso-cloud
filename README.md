@@ -16,6 +16,31 @@ Fork of [piitaya/ha-nespresso-cloud](https://github.com/piitaya/ha-nespresso-clo
 Status sensors as upstream. Tested against a Vertuo Lattissima. The other Vertuo
 models should work; the API surface is the same across the line.
 
+## Maintenance controls
+
+Maintenance only — this integration cannot brew coffee remotely. The
+cloud API has no remote-brew endpoint for the Vertuo line; pressing the
+machine lever remains a required hardware safety step.
+
+Per machine, five button entities are provided. Machine must be on,
+online over Wi-Fi, and physically prepared before pressing any of them.
+A cloud-accepted command is not proof the cycle ran — watch machine
+state and stay present for first use.
+
+| Button | What it does | Preparation |
+| --- | --- | --- |
+| Rinsing | Starts rinsing cycle | Plain water, capsule ejected, large container under outlet |
+| Descaling | Starts descaling cycle | Descaling solution in tank per Nespresso instructions, large container under outlet |
+| Emptying | Starts emptying cycle | Container under outlet, follow machine emptying procedure |
+| Exit Maintenance (Go to Ready) | Exits descaling/cleaning/emptying-ready mode back to Ready only | Only works from a maintenance-ready state; pressing it while already Ready is refused locally with an explanation. It does not wake the machine from standby |
+| Keep Alive | Resets auto-off timer while machine is already on and connected | Machine must already be awake and online. It cannot wake the machine from standby/offline |
+
+Recommended: put these buttons behind a confirmation in your dashboard
+so a stray tap cannot start a cycle.
+
+Test rinsing first, with plain water and a container under the outlet,
+before relying on descaling or emptying from Home Assistant.
+
 ## Supported machines
 
 The Vertuo line. This matches what the official Nespresso Smart app
@@ -153,9 +178,9 @@ from re-firing mid-session.
 
 ## Limitations
 
-- **Read-only**. The cloud exposes `descaling`, `rinsing`, `emptying`,
-  `cupCustomization`, and `waterHardness` commands. They are not wired
-  up yet.
+- **Maintenance only, no remote brewing**. Rinsing, descaling,
+  emptying, Exit Maintenance and Keep Alive are wired up (see above).
+  `cupCustomization` and `waterHardness` commands are not wired up.
 - **Water hardness** can be set through the cloud API but its current
   value is not cloud-readable. Even with the setter wired, the
   integration cannot display the value the machine currently has stored
